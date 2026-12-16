@@ -20,6 +20,8 @@ public class HealingShrine : MonoBehaviour
     private bool used = false;
     private Coroutine healRoutine;
     private PlayerHealth playerHealth;
+    /// <summary>Использована ли святыня (нужно ShrineGuide, чтобы не вести к пустым).</summary>
+    public bool IsUsed => used;
 
     private void Awake()
     {

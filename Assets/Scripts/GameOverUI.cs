@@ -35,15 +35,18 @@ public class GameOverUI : MonoBehaviour
         if (hudScore != null) hudScore.SetActive(false);
 
         int score = Collectible.TotalScore;
+
+        // 1) СНАЧАЛА определяем факт рекорда (до сохранения, иначе сравнение всегда ложно)
         bool newRecord = score > 0 && score >= SaveManager.Instance.HighScore;
 
+        // 2) СНАЧАЛА сохраняем забег — таблица рекордов обновляется НЕМЕДЛЕННО
+        SaveManager.Instance.SaveRun(score);
+
+        // 3) И только ТЕПЕРЬ рисуем UI — панель покажет уже обновлённый топ
         RefreshStats();
 
         if (newRecord && resultText != null)
             resultText.text += "   — НОВЫЙ РЕКОРД!";
-
-        // Точка сохранения: конец забега. Атомарно, одной записью.
-        SaveManager.Instance.SaveRun(score);
 
         Debug.Log("[GameOverUI] Показано меню поражения.");
     }

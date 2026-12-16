@@ -5,8 +5,13 @@ using UnityEngine;
 /// Состояния: Idle → Chase → Attack → Dead.
 /// Вынесен в отдельный класс: поведение инкапсулировано от остальных
 /// компонентов (HP в EnemyHealth, параметры в EnemyStats).
-/// Читаемость для игрока: цвет спрайта + логи в консоль.
-/// Защита: таблица допустимых переходов, Dead — терминальное.
+///
+/// Визуал состояний: красится КОЛЬЦО (stateVisual, дочерний объект StateRing) —
+/// нарисованный корабль остаётся нетронутым. Если кольцо не назначено,
+/// fallback на собственный спрайт (старая логика с квадратиками).
+///
+/// Защита переходов: таблица CanTransition, Dead — терминальное;
+/// радиусы валидируются в OnValidate (loseRadius > aggroRadius).
 /// </summary>
 [RequireComponent(typeof(EnemyHealth))]
 [RequireComponent(typeof(SpriteRenderer))]
@@ -17,12 +22,8 @@ public class EnemyFSM : MonoBehaviour
     [Header("Ссылки")]
     [SerializeField] private EnemyStats stats;          // Параметры из SO (data-driven)
     [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private Transform firePoint;   // Можно оставить пустым
-
-    /// <summary>Точка вылета: FirePoint, а если не назначен — центр врага.</summary>
-    private Vector2 FirePos => firePoint != null
-        ? (Vector2)firePoint.position
-        : (Vector2)transform.position;
+    [SerializeField] private Transform firePoint;       // Можно оставить пустым — дуло по умолчанию = центр врага
+    [SerializeField] private SpriteRenderer stateVisual; // Кольцо состояния (StateRing); пусто = красить сам спрайт
 
     [Header("Детекция")]
     [SerializeField, Tooltip("Радиус, в котором враг замечает игрока (Idle → Chase)")]
@@ -36,14 +37,17 @@ public class EnemyFSM : MonoBehaviour
     private float stateTimer;        // Время в текущем состоянии
     private float idleUntil;         // Когда кончится покой
     private float nextShotTime;      // Кулдаун стрельбы
-    private SpriteRenderer sprite;
     private Transform player;
+
+    /// <summary>Точка вылета пули: FirePoint, а если не назначен — центр врага.</summary>
+    private Vector2 FirePos => firePoint != null ? (Vector2)firePoint.position : (Vector2)transform.position;
 
     // ---------- Жизненный цикл ----------
 
     private void Awake()
     {
-        sprite = GetComponent<SpriteRenderer>();
+        // Кольцо не назначено в инспекторе — красим свой спрайт (fallback)
+        if (stateVisual == null) stateVisual = GetComponent<SpriteRenderer>();
 
         // Смерть приходит из EnemyHealth — подписываемся на событие
         var health = GetComponent<EnemyHealth>();
@@ -146,6 +150,9 @@ public class EnemyFSM : MonoBehaviour
 
     private void HandleDied() => ChangeState(EnemyState.Dead);
 
+    /// <summary>Смена пресета сложности: автомат читает stats каждый кадр — подмена прозрачна.</summary>
+    public void SetStats(EnemyStats newStats) => stats = newStats;
+
     // ---------- Enter / Exit ----------
 
     private void OnStateEnter(EnemyState state)
@@ -167,7 +174,7 @@ public class EnemyFSM : MonoBehaviour
                 SetColor(Color.gray);
                 break;
         }
-        Debug.Log($"[EnemyFSM] → {state} (вход, время в прошлом состоянии: {stateTimer:F1}с не учтено)");
+        Debug.Log($"[EnemyFSM] → {state} (вход)");
     }
 
     private void OnStateExit(EnemyState state)
@@ -186,6 +193,14 @@ public class EnemyFSM : MonoBehaviour
 
     private void SetColor(Color c)
     {
-        if (sprite != null) sprite.color = c;
+        if (stateVisual != null) stateVisual.color = c;
+    }
+
+    /// <summary>Автокоррекция в инспекторе: радиус потери всегда больше радиуса агра
+    /// (иначе враг мигает Idle↔Chase и стоит на месте).</summary>
+    private void OnValidate()
+    {
+        if (loseRadius <= aggroRadius)
+            loseRadius = aggroRadius + 2f;
     }
 }
