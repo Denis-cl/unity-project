@@ -3894,6 +3894,75 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7d82932c006666548ba2ec73539613a6, type: 3}
+--- !u!1001 &1390636292
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 39.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 23.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1138943025694335196, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3542589331194507294, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: m_Name
+      value: Shield (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6297876051252576990, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: pulseSpeed
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6297876051252576990, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: pulseAmount
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6297876051252576990, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: invulnerabilityDuration
+      value: 23
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: af4c919e19484574cad3f825b325330a, type: 3}
 --- !u!1 &1419105105
 GameObject:
   m_ObjectHideFlags: 0
@@ -4958,6 +5027,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Shield
       objectReference: {fileID: 0}
+    - target: {fileID: 6297876051252576990, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: pulseSpeed
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6297876051252576990, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: pulseAmount
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6297876051252576990, guid: af4c919e19484574cad3f825b325330a, type: 3}
+      propertyPath: invulnerabilityDuration
+      value: 15
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4985,19 +5066,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 3
+      value: 1.5423236
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 3
+      value: 1.6768085
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 13.174234
+      value: 12.5457
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.358583
+      value: -7.5852
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5034,6 +5115,22 @@ PrefabInstance:
     - target: {fileID: 6519376851952097526, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_Name
       value: Isometric Diamond (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Size.x
+      value: 2.0539546
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Size.y
+      value: 0.90112966
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.04943478
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.29661015
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6313,19 +6410,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 1.5254
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2
+      value: 1.498
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -26.1
+      value: -26.6191
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 12.1
+      value: 11.6922
       objectReference: {fileID: 0}
     - target: {fileID: 2106503357222947709, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -6362,6 +6459,22 @@ PrefabInstance:
     - target: {fileID: 6519376851952097526, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
       propertyPath: m_Name
       value: Isometric Diamond
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Size.x
+      value: 2.1404667
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Size.y
+      value: 0.962924
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.05561447
+      objectReference: {fileID: 0}
+    - target: {fileID: 7829345868196133023, guid: ec290b6569cd4044e9a642646536a13d, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.35222435
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6625,3 +6738,4 @@ SceneRoots:
   - {fileID: 453437495}
   - {fileID: 1947321213}
   - {fileID: 299005729}
+  - {fileID: 1390636292}
