@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0.07075471, g: 0.37021044, b: 1, a: 0.49019608}
+  m_Color: {r: 0.07075471, g: 0.37021044, b: 1, a: 0.22745098}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -152,7 +152,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98995902f00bfdf4a8b09ec142ee324f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hazard
-  damagePerTick: 5
+  balance: {fileID: 0}
   tickInterval: 0.5
-  stillKillTime: 5
   moveThreshold: 0.01
