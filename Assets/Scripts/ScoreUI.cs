@@ -1,25 +1,54 @@
+using System.Collections;
 using UnityEngine;
 using TMPro;
 
 /// <summary>
-/// HUD: золото текущего забега + рекорд (из SaveManager).
+/// HUD: золото + рекорд. Число золота ДОГОНЯЕТ реальное значение за
+/// countDuration сек (Lerp) — мгновенные скачки запрещены.
 /// </summary>
 public class ScoreUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private float countDuration = 0.15f;
 
-    private void OnEnable() { Collectible.OnScoreChanged += UpdateText; }
-    private void OnDisable() { Collectible.OnScoreChanged -= UpdateText; }
+    private int displayed;
+    private int target;
+    private Coroutine anim;
+
+    private void OnEnable() { Collectible.OnScoreChanged += OnScore; }
+    private void OnDisable() { Collectible.OnScoreChanged -= OnScore; }
 
     private void Start()
     {
-        UpdateText(Collectible.TotalScore);
+        displayed = target = Collectible.TotalScore;
+        Refresh();
     }
 
-    private void UpdateText(int score)
+    private void OnScore(int score)
     {
-        if (scoreText == null) return;
+        target = score;
+        if (anim != null) StopCoroutine(anim);
+        anim = StartCoroutine(CountTo());
+    }
+
+    private IEnumerator CountTo()
+    {
+        int from = displayed;
+        float t = 0f;
+        while (t < countDuration)
+        {
+            t += Time.unscaledDeltaTime;
+            displayed = Mathf.RoundToInt(Mathf.Lerp(from, target, t / countDuration));
+            Refresh();
+            yield return null;
+        }
+        displayed = target;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
         int record = SaveManager.Instance != null ? SaveManager.Instance.HighScore : 0;
-        scoreText.text = $"Золото: {score}   Рекорд: {record}";
+        scoreText.text = $"Золото: {displayed}   Рекорд: {record}";
     }
 }

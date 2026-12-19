@@ -1,14 +1,17 @@
 using UnityEngine;
 
 /// <summary>
-/// Собираемый предмет (золото). Контакт через триггер.
-/// Ведёт статический счёт очков и уведомляет игроков
-/// (VictoryManager) через событие OnScoreChanged.
+/// Собираемый предмет (монета). Контакт через триггер.
+/// Ведёт статический счёт очков и уведомляет подписчиков (ScoreUI).
+/// Juice: вспышка частиц + звук (обычный/низкий для дорогой монеты).
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class Collectible : MonoBehaviour
 {
     [SerializeField] private int value = 10;
+
+    [Header("Juice")]
+    [SerializeField] private ParticleSystem burstPrefab;   // CoinBurst (можно None — звук сработает)
 
     private static int totalCollected = 0;
     private static int totalScore = 0;
@@ -31,7 +34,13 @@ public class Collectible : MonoBehaviour
         totalScore += value;
         Debug.Log($"[Collectible] Собрано золото (+{value}). Всего предметов: {totalCollected}, очков: {totalScore}");
 
-        OnScoreChanged?.Invoke(totalScore);   // Уведомляем VictoryManager
+        if (burstPrefab != null)
+            Instantiate(burstPrefab, transform.position, Quaternion.identity);
+
+        if (value >= 50) AudioManager.Instance.PlayCoinBig();
+        else AudioManager.Instance.PlayCoin();
+
+        OnScoreChanged?.Invoke(totalScore);
 
         Destroy(gameObject);
     }

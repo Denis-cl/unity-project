@@ -1,14 +1,22 @@
 using UnityEngine;
 
 /// <summary>
-/// Здоровье игрока. Максимум HP — из PlayerStats (data-driven),
-/// текущее HP — рантайм-состояние здесь (SO не хранит состояние).
-/// Неуязвимость — метка времени (удобно выводить остаток в UI).
+/// Здоровье игрока. HP, урон и НЕУЯЗВИМОСТЬ (щит).
+/// Неуязвимость — метка времени (invulnerableUntil): удобно выводить остаток
+/// секунд в UI. Пока щит активен: урон игнорируется, вокруг игрока горит ореол.
+/// При HP = 0: событие OnDeath, остановка времени, поражение в консоль.
+/// Juice: урон сопровождается тряской, hit-stop, красной вспышкой и звуком.
 /// </summary>
 public class PlayerHealth : MonoBehaviour
 {
+    [Header("Ссылки")]
     [SerializeField] private PlayerStats stats;       // Ассет с параметрами
-    [SerializeField] private GameObject shieldVisual;
+    [SerializeField] private GameObject shieldVisual; // Ореол (ShieldAura)
+
+    [Header("Juice")]
+    [SerializeField] private float damageShake = 0.25f;
+    [SerializeField] private float damageShakeDuration = 0.2f;
+    [SerializeField] private float hitStopDuration = 0.05f;
 
     private int currentHealth;
     private bool isDead = false;
@@ -28,6 +36,7 @@ public class PlayerHealth : MonoBehaviour
         : IsInvulnerable ? PlayerState.Invulnerable
         : PlayerState.Alive;
 
+    /// <summary>Событие смерти: подписывается GameOverUI.</summary>
     public event System.Action OnDeath;
 
     private void Awake()
@@ -65,6 +74,12 @@ public class PlayerHealth : MonoBehaviour
         currentHealth -= damage;
         Debug.Log($"[PlayerHealth] Получен урон: {damage}. HP: {currentHealth}/{MaxHealth}");
 
+        // --- Juice: вес удара ---
+        CameraShake.Instance.Shake(damageShake, damageShakeDuration);
+        HitStop.Instance.Freeze(hitStopDuration);
+        DamageFlash.Instance.Flash();
+        AudioManager.Instance.PlayDamage();
+
         if (currentHealth <= 0) Die();
     }
 
@@ -76,6 +91,7 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log($"[PlayerHealth] Исцеление: +{amount}. HP: {currentHealth}/{MaxHealth}");
     }
 
+    /// <summary>Неуязвимость на duration секунд (вызывает ShieldPickup).</summary>
     public void SetInvulnerable(float duration)
     {
         invulnerableUntil = Time.time + duration;
@@ -83,6 +99,7 @@ public class PlayerHealth : MonoBehaviour
         if (shieldVisual != null) shieldVisual.SetActive(true);
     }
 
+    /// <summary>Мгновенная смерть (независимо от текущего HP).</summary>
     public void Kill()
     {
         if (isDead) return;
@@ -92,6 +109,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
+        HitStop.Instance.Cancel();      // ← НОВОЕ: отменяем хит-стоп, его восстановление нам не нужно
         currentHealth = 0;
         isDead = true;
         Debug.Log("=== ПОРАЖЕНИЕ === HP достигло нуля. Игра остановлена.");

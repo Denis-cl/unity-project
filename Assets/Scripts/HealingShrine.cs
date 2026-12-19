@@ -2,25 +2,25 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Тип взаимодействия: АКТИВАЦИЯ (кнопка E).
-/// Святыня-лекарь: при активации восстанавливает HP ПОСТЕПЕННО —
-/// healPerTick каждые tickInterval секунд, пока не наберётся totalHeal.
-/// Лечение — «благословение»: продолжается, даже если игрок ушёл.
-/// Одноразовая: после активации камень сереет.
+/// Святыня-лекарь (активация кнопкой E): лечит ПОСТЕПЕННО —
+/// healPerTick каждые tickInterval сек, пока не наберётся totalHeal.
+/// Одноразовая: после активации сереет. Навигация — стрелка ShrineGuide.
+/// Juice: чайм при активации + тихий тик на каждую порцию лечения.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class HealingShrine : MonoBehaviour
 {
-    [SerializeField] private int totalHeal = 50;        // Сколько всего восстановит
-    [SerializeField] private int healPerTick = 10;      // За один тик
-    [SerializeField] private float tickInterval = 1f;   // Каждые сколько секунд
+    [Header("Лечение")]
+    [SerializeField] private int totalHeal = 50;
+    [SerializeField] private int healPerTick = 10;
+    [SerializeField] private float tickInterval = 1f;
     [SerializeField] private bool oneTimeUse = true;
 
     private bool playerInRange = false;
     private bool used = false;
-    private Coroutine healRoutine;
     private PlayerHealth playerHealth;
-    /// <summary>Использована ли святыня (нужно ShrineGuide, чтобы не вести к пустым).</summary>
+
+    /// <summary>Использована ли святыня (нужно ShrineGuide).</summary>
     public bool IsUsed => used;
 
     private void Awake()
@@ -36,38 +36,39 @@ public class HealingShrine : MonoBehaviour
 
     private void Update()
     {
-        if (used || !playerInRange) return;
+        if (used || !playerInRange || playerHealth == null) return;
+        if (playerHealth.CurrentHealth >= playerHealth.MaxHealth) return;   // полное HP — не тратим
 
         if (Input.GetKeyDown(KeyCode.E))
         {
-            Debug.Log($"[HealingShrine] Активировано! Лечение: {healPerTick} HP каждые {tickInterval} сек, всего {totalHeal}.");
-            healRoutine = StartCoroutine(HealOverTime());
+            Debug.Log($"[HealingShrine] Активировано! Лечение: {healPerTick} HP каждые {tickInterval} сек.");
+            AudioManager.Instance.PlayHeal();
+            StartCoroutine(HealOverTime());
 
             if (oneTimeUse)
             {
                 used = true;
-                GetComponent<SpriteRenderer>().color = Color.gray;   // Визуально "потрашено"
+                GetComponent<SpriteRenderer>().color = Color.gray;   // Визуально «потрашено»
             }
         }
     }
 
-    /// <summary>Постепенное лечение: тики каждую секунду, пока не набран totalHeal.</summary>
+    /// <summary>Постепенное лечение: тики каждую секунду до totalHeal.</summary>
     private IEnumerator HealOverTime()
     {
         int healedTotal = 0;
-
         while (healedTotal < totalHeal)
         {
-            yield return new WaitForSeconds(tickInterval);   // пауза между тиками
+            yield return new WaitForSeconds(tickInterval);
 
-            if (playerHealth == null || playerHealth.IsDead) yield break;  // игрок умер — стоп
+            if (playerHealth == null || playerHealth.IsDead) yield break;
 
-            int amount = Mathf.Min(healPerTick, totalHeal - healedTotal);  // последний тик может быть меньше
+            int amount = Mathf.Min(healPerTick, totalHeal - healedTotal);
             playerHealth.Heal(amount);
+            AudioManager.Instance.PlayHealTick();
             healedTotal += amount;
         }
-
-        Debug.Log($"[HealingShrine] Лечение завершено: +{healedTotal} HP суммарно.");
+        Debug.Log($"[HealingShrine] Лечение завершено: +{healedTotal} HP.");
     }
 
     private void OnTriggerEnter2D(Collider2D other)

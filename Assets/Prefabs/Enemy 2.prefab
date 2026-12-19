@@ -315,6 +315,10 @@ MonoBehaviour:
   - {fileID: 4096638264053188840, guid: 7d82932c006666548ba2ec73539613a6, type: 3}
   - {fileID: 0}
   dropSpread: 0.3
+  burstPrefab: {fileID: 3953993673546471510, guid: f8000e0bd96f83c488d31ff1e896abc1, type: 3}
+  floatingTextPrefab: {fileID: 3036228925634734189, guid: aada4d18b31a8b341b60d73817c3a96a, type: 3}
+  deathShake: 0.15
+  flashDuration: 0.08
 --- !u!50 &5834585268895875492
 Rigidbody2D:
   serializedVersion: 5
