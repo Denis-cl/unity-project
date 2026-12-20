@@ -313,7 +313,6 @@ MonoBehaviour:
   dropPrefabs:
   - {fileID: 4096638264053188840, guid: 4282fc5f98096b241864286657acd307, type: 3}
   - {fileID: 4096638264053188840, guid: 7d82932c006666548ba2ec73539613a6, type: 3}
-  - {fileID: 0}
   dropSpread: 0.3
   burstPrefab: {fileID: 3953993673546471510, guid: f8000e0bd96f83c488d31ff1e896abc1, type: 3}
   floatingTextPrefab: {fileID: 3036228925634734189, guid: aada4d18b31a8b341b60d73817c3a96a, type: 3}
