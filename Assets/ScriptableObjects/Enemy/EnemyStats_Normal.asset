@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9f1fe22c8bad544ead4e13f55f733a4, type: 3}
   m_Name: EnemyStats_Normal
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
-  maxHealth: 30
-  moveSpeed: 5
-  stopDistance: 5
-  shootRange: 10
-  fireInterval: 0.4
-  bulletSpeed: 9
-  bulletDamage: 12
+  maxHealth: 45
+  moveSpeed: 6.9
+  stopDistance: 4
+  shootRange: 14.9
+  fireInterval: 0.24
+  bulletSpeed: 11.4
+  bulletDamage: 15

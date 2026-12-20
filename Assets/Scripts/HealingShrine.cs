@@ -41,7 +41,7 @@ public class HealingShrine : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.E))
         {
-            Debug.Log($"[HealingShrine] Активировано! Лечение: {healPerTick} HP каждые {tickInterval} сек.");
+            DebugLogger.Log($"[HealingShrine] Активировано! Лечение: {healPerTick} HP каждые {tickInterval} сек.");
             AudioManager.Instance.PlayHeal();
             StartCoroutine(HealOverTime());
 
@@ -68,7 +68,7 @@ public class HealingShrine : MonoBehaviour
             AudioManager.Instance.PlayHealTick();
             healedTotal += amount;
         }
-        Debug.Log($"[HealingShrine] Лечение завершено: +{healedTotal} HP.");
+        DebugLogger.Log($"[HealingShrine] Лечение завершено: +{healedTotal} HP.");
     }
 
     private void OnTriggerEnter2D(Collider2D other)

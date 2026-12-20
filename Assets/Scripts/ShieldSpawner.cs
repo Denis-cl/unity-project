@@ -33,6 +33,6 @@ public class ShieldSpawner : MonoBehaviour
             Random.Range(b.min.y + edgeMargin, b.max.y - edgeMargin));
 
         Instantiate(shieldPrefab, pos, Quaternion.identity);
-        Debug.Log($"[ShieldSpawner] Щит появился в точке ({pos.x:F1}; {pos.y:F1})!");
+        DebugLogger.Log($"[ShieldSpawner] Щит появился в точке ({pos.x:F1}; {pos.y:F1})!");
     }
 }

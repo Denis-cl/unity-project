@@ -2,14 +2,17 @@ using UnityEngine;
 
 /// <summary>
 /// Стрельба игрока: ПРОБЕЛ — выстрел в направлении курсора.
-/// Скорость снаряда и скорострельность — из PlayerStats (data-driven).
+/// Снаряды берутся из Object Pool (без Instantiate в рантайме).
 /// </summary>
 public class PlayerShooting : MonoBehaviour
 {
-    [SerializeField] private GameObject projectilePrefab;
-    [SerializeField] private PlayerStats stats;   // Ассет с параметрами
+    [Header("Ссылки")]
+    [SerializeField] private PlayerStats stats;
     [SerializeField] private Transform gun;
     [SerializeField] private Transform firePoint;
+    [SerializeField] private ObjectPool projectilePool;   // вместо prefab
+
+    [SerializeField] private float fireRate = 0.25f;
 
     private Camera cam;
     private float nextFireTime;
@@ -32,14 +35,20 @@ public class PlayerShooting : MonoBehaviour
         if (!Input.GetKey(KeyCode.Space)) return;
         if (Time.time < nextFireTime) return;
 
-        nextFireTime = Time.time + stats.FireRate;
+        nextFireTime = Time.time + fireRate;
         Fire(toMouse.normalized);
     }
 
     private void Fire(Vector2 direction)
     {
-        var proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
-        proj.GetComponent<Projectile>().Init(direction, stats.ProjectileSpeed);
-        Debug.Log("[PlayerShooting] Выстрел!");
+        var proj = projectilePool.Get();
+        proj.transform.position = firePoint.position;
+        proj.transform.rotation = Quaternion.identity;
+
+        var p = proj.GetComponent<Projectile>();
+        p.Pool = projectilePool;
+        p.Init(direction, stats.ProjectileSpeed);
+
+        DebugLogger.Log("[PlayerShooting] Выстрел!");
     }
 }

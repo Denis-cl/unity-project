@@ -25,7 +25,7 @@ public class SpawnZone : MonoBehaviour
         {
             nextSpawnTime = Time.time + balance.SpawnInterval;
             SpawnEnemy();
-            Debug.Log("[SpawnZone] Таймер: +1 враг.");
+            DebugLogger.Log("[SpawnZone] Таймер: +1 враг.");
         }
     }
 
@@ -35,7 +35,7 @@ public class SpawnZone : MonoBehaviour
         if (!other.CompareTag("Player")) return;
 
         hasTriggered = true;
-        Debug.Log($"[SpawnZone] Игрок вошёл — стартовая волна: {enemiesToSpawn} врагов!");
+        DebugLogger.Log($"[SpawnZone] Игрок вошёл — стартовая волна: {enemiesToSpawn} врагов!");
 
         for (int i = 0; i < enemiesToSpawn; i++) SpawnEnemy();
 

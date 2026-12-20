@@ -1,24 +1,27 @@
 using UnityEngine;
 
 /// <summary>
-/// Пуля врага. Урон и скорость задаются при выстреле через Init()
-/// (из EnemyStats) — сама пуля ничего не знает о балансе.
+/// Пуля врага. Летит по прямой, наносит урон ТОЛЬКО игроку.
+/// Возвращается в Object Pool по таймеру или при попадании.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class EnemyBullet : MonoBehaviour
 {
     [SerializeField] private float lifeTime = 4f;
 
+    public ObjectPool Pool { get; set; }
+
     private Vector2 direction;
     private float speed;
     private int damage;
+    private float life;
 
     public void Init(Vector2 dir, float spd, int dmg)
     {
         direction = dir;
         speed = spd;
         damage = dmg;
-        Destroy(gameObject, lifeTime);
+        life = lifeTime;
     }
 
     private void Awake()
@@ -29,6 +32,9 @@ public class EnemyBullet : MonoBehaviour
     private void Update()
     {
         transform.position += (Vector3)(direction * speed * Time.deltaTime);
+
+        life -= Time.deltaTime;
+        if (life <= 0f) Despawn();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -38,7 +44,13 @@ public class EnemyBullet : MonoBehaviour
         var health = other.GetComponent<PlayerHealth>();
         if (health != null) health.TakeDamage(damage);
 
-        Debug.Log("[EnemyBullet] Пуля попала в игрока!");
-        Destroy(gameObject);
+        DebugLogger.Log("[EnemyBullet] Пуля попала в игрока!");
+        Despawn();
+    }
+
+    private void Despawn()
+    {
+        if (Pool != null) Pool.Return(gameObject);
+        else Destroy(gameObject);
     }
 }

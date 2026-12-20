@@ -16,7 +16,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         col = GetComponent<Collider2D>();
-        if (stats == null) Debug.LogError("[PlayerController] Не назначен PlayerStats!");
+        if (stats == null) DebugLogger.LogError("[PlayerController] Не назначен PlayerStats!");
     }
 
     public void SetBounds(Bounds bounds) => movementBounds = bounds;

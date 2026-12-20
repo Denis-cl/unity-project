@@ -450,9 +450,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFSM
   stats: {fileID: 11400000, guid: 48e45d39b1d46d041b5ac297caba2569, type: 2}
-  bulletPrefab: {fileID: 386007932298912990, guid: 678a0e737369c8244a94ee494773e6a1, type: 3}
   firePoint: {fileID: 2624447727593359238}
   stateVisual: {fileID: 8013222576255493480}
+  bulletPool: {fileID: 961789942123706820, guid: 99281b0151a563e4ea35c470815b602d, type: 3}
   aggroRadius: 23
   loseRadius: 25
   idleDuration: {x: 2, y: 5}

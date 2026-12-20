@@ -31,7 +31,7 @@ public class Hazard : MonoBehaviour
         playerHealth = other.GetComponent<PlayerHealth>();
         lastPlayerPos = playerTransform.position;
         stillTime = 0f;
-        Debug.Log("[Hazard] Игрок вошёл в опасную зону. Двигайся, чтобы выжить!");
+        DebugLogger.Log("[Hazard] Игрок вошёл в опасную зону. Двигайся, чтобы выжить!");
     }
 
     private void OnTriggerExit2D(Collider2D other)
@@ -41,7 +41,7 @@ public class Hazard : MonoBehaviour
         playerTransform = null;
         playerHealth = null;
         stillTime = 0f;
-        Debug.Log("[Hazard] Игрок вышел из опасной зоны.");
+        DebugLogger.Log("[Hazard] Игрок вышел из опасной зоны.");
     }
 
     private void Update()
@@ -65,7 +65,7 @@ public class Hazard : MonoBehaviour
             stillTime += Time.deltaTime;
             if (stillTime >= balance.StillKillTime)
             {
-                Debug.Log("[Hazard] Игрок стоял неподвижно слишком долго — HP обнулено!");
+                DebugLogger.Log("[Hazard] Игрок стоял неподвижно слишком долго — HP обнулено!");
                 playerHealth.Kill();
                 stillTime = 0f;
             }

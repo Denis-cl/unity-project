@@ -32,7 +32,7 @@ public class Collectible : MonoBehaviour
 
         totalCollected++;
         totalScore += value;
-        Debug.Log($"[Collectible] Собрано золото (+{value}). Всего предметов: {totalCollected}, очков: {totalScore}");
+        DebugLogger.Log($"[Collectible] Собрано золото (+{value}). Всего предметов: {totalCollected}, очков: {totalScore}");
 
         if (burstPrefab != null)
             Instantiate(burstPrefab, transform.position, Quaternion.identity);

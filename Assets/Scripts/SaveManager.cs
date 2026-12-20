@@ -38,7 +38,7 @@ public class SaveManager : MonoBehaviour
         Instance = this;
         Collectible.ResetScore();   // ← новый забег начинается с нуля (раньше это делал GameManager)
         LoadAll();
-        Debug.Log($"[SaveManager] Загружено. Рекорд: {HighScore}, забегов: {RunsPlayed}, топ: {string.Join(",", topScores)}");
+        DebugLogger.Log($"[SaveManager] Загружено. Рекорд: {HighScore}, забегов: {RunsPlayed}, топ: {string.Join(",", topScores)}");
     }
 
     private void LoadAll()
@@ -57,7 +57,7 @@ public class SaveManager : MonoBehaviour
                 if (int.TryParse(part.Trim(), out int value) && value >= 0)
                     topScores.Add(value);
                 else
-                    Debug.LogWarning($"[SaveManager] Пропущено повреждённое значение топа: '{part}'");
+                    DebugLogger.LogWarning($"[SaveManager] Пропущено повреждённое значение топа: '{part}'");
             }
         }
         topScores.Sort((a, b) => b.CompareTo(a));   // по убыванию
@@ -78,7 +78,7 @@ public class SaveManager : MonoBehaviour
         PlayerPrefs.SetInt(KEY_RUNS, RunsPlayed);
         PlayerPrefs.SetString(KEY_TOP, string.Join(",", topScores));
         PlayerPrefs.Save();
-        Debug.Log($"[SaveManager] Забег сохранён. Рекорд: {HighScore}, всего забегов: {RunsPlayed}");
+        DebugLogger.Log($"[SaveManager] Забег сохранён. Рекорд: {HighScore}, всего забегов: {RunsPlayed}");
     }
 
     /// <summary>Топ-3 строкой для UI.</summary>
@@ -102,6 +102,6 @@ public class SaveManager : MonoBehaviour
         Difficulty = "Normal";
         topScores.Clear();
 
-        Debug.Log("[SaveManager] Прогресс полностью сброшен.");
+        DebugLogger.Log("[SaveManager] Прогресс полностью сброшен.");
     }
 }

@@ -35,7 +35,7 @@ public class ShieldPickup : MonoBehaviour
         {
             health.SetInvulnerable(invulnerabilityDuration);
             AudioManager.Instance.PlayShield();
-            Debug.Log($"[ShieldPickup] Щит подобран! Неуязвимость на {invulnerabilityDuration} сек.");
+            DebugLogger.Log($"[ShieldPickup] Щит подобран! Неуязвимость на {invulnerabilityDuration} сек.");
         }
 
         Destroy(gameObject);

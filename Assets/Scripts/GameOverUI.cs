@@ -63,7 +63,7 @@ public class GameOverUI : MonoBehaviour
 
         if (newRecord) AudioManager.Instance.PlayRecord();
 
-        Debug.Log("[GameOverUI] Показано меню поражения.");
+        DebugLogger.Log("[GameOverUI] Показано меню поражения.");
     }
 
     /// <summary>Панель «выезжает»: масштаб 0.92→1, альфа 0→1.</summary>
@@ -92,7 +92,7 @@ public class GameOverUI : MonoBehaviour
             resultText.text = $"Золото: {Collectible.TotalScore}   Рекорд: {SaveManager.Instance.HighScore}";
         if (topText != null)
             topText.text = SaveManager.Instance.GetTopText();
-        Debug.Log("[GameOverUI] Прогресс сброшен игроком.");
+        DebugLogger.Log("[GameOverUI] Прогресс сброшен игроком.");
     }
 
     /// <summary>Кнопка «Начать заново».</summary>

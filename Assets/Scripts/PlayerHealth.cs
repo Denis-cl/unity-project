@@ -41,13 +41,13 @@ public class PlayerHealth : MonoBehaviour
 
     private void Awake()
     {
-        if (stats == null) Debug.LogError("[PlayerHealth] Не назначен PlayerStats!");
+        if (stats == null) DebugLogger.LogError("[PlayerHealth] Не назначен PlayerStats!");
         currentHealth = stats.MaxHealth;
     }
 
     private void Start()
     {
-        Debug.Log($"[PlayerHealth] Старт. HP: {currentHealth}/{MaxHealth}. Состояние: {State}");
+        DebugLogger.Log($"[PlayerHealth] Старт. HP: {currentHealth}/{MaxHealth}. Состояние: {State}");
     }
 
     private void Update()
@@ -55,7 +55,7 @@ public class PlayerHealth : MonoBehaviour
         bool active = IsInvulnerable;
         if (invulnWasActive && !active)
         {
-            Debug.Log("[PlayerHealth] Неуязвимость закончилась.");
+            DebugLogger.Log("[PlayerHealth] Неуязвимость закончилась.");
             if (shieldVisual != null) shieldVisual.SetActive(false);
         }
         invulnWasActive = active;
@@ -67,12 +67,12 @@ public class PlayerHealth : MonoBehaviour
 
         if (IsInvulnerable)
         {
-            Debug.Log($"[PlayerHealth] Щит поглотил урон: {damage}! HP без изменений: {currentHealth}/{MaxHealth}");
+            DebugLogger.Log($"[PlayerHealth] Щит поглотил урон: {damage}! HP без изменений: {currentHealth}/{MaxHealth}");
             return;
         }
 
         currentHealth -= damage;
-        Debug.Log($"[PlayerHealth] Получен урон: {damage}. HP: {currentHealth}/{MaxHealth}");
+        DebugLogger.Log($"[PlayerHealth] Получен урон: {damage}. HP: {currentHealth}/{MaxHealth}");
 
         // --- Juice: вес удара ---
         CameraShake.Instance.Shake(damageShake, damageShakeDuration);
@@ -88,14 +88,14 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead) return;
         currentHealth = Mathf.Min(currentHealth + amount, MaxHealth);
-        Debug.Log($"[PlayerHealth] Исцеление: +{amount}. HP: {currentHealth}/{MaxHealth}");
+        DebugLogger.Log($"[PlayerHealth] Исцеление: +{amount}. HP: {currentHealth}/{MaxHealth}");
     }
 
     /// <summary>Неуязвимость на duration секунд (вызывает ShieldPickup).</summary>
     public void SetInvulnerable(float duration)
     {
         invulnerableUntil = Time.time + duration;
-        Debug.Log($"[PlayerHealth] НЕУЯЗВИМОСТЬ активна на {duration} сек!");
+        DebugLogger.Log($"[PlayerHealth] НЕУЯЗВИМОСТЬ активна на {duration} сек!");
         if (shieldVisual != null) shieldVisual.SetActive(true);
     }
 
@@ -103,7 +103,7 @@ public class PlayerHealth : MonoBehaviour
     public void Kill()
     {
         if (isDead) return;
-        Debug.Log("[PlayerHealth] Мгновенная смерть (Kill).");
+        DebugLogger.Log("[PlayerHealth] Мгновенная смерть (Kill).");
         Die();
     }
 
@@ -112,7 +112,7 @@ public class PlayerHealth : MonoBehaviour
         HitStop.Instance.Cancel();      // ← НОВОЕ: отменяем хит-стоп, его восстановление нам не нужно
         currentHealth = 0;
         isDead = true;
-        Debug.Log("=== ПОРАЖЕНИЕ === HP достигло нуля. Игра остановлена.");
+        DebugLogger.Log("=== ПОРАЖЕНИЕ === HP достигло нуля. Игра остановлена.");
         Time.timeScale = 0f;
         OnDeath?.Invoke();
     }

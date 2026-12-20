@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -6,12 +7,12 @@ using UnityEngine;
 /// Вынесен в отдельный класс: поведение инкапсулировано от остальных
 /// компонентов (HP в EnemyHealth, параметры в EnemyStats).
 ///
-/// Визуал состояний: красится КОЛЬЦО (stateVisual, дочерний объект StateRing) —
-/// нарисованный корабль остаётся нетронутым. Если кольцо не назначено,
-/// fallback на собственный спрайт (старая логика с квадратиками).
+/// Визуал состояний: красится КОЛЬЦО (stateVisual, StateRing) — корабль
+/// остаётся нетронутым; если кольцо не назначено — fallback на свой спрайт.
 ///
-/// Защита переходов: таблица CanTransition, Dead — терминальное;
-/// радиусы валидируются в OnValidate (loseRadius > aggroRadius).
+/// Защита переходов: таблица CanTransition, Dead терминальное;
+/// OnValidate не даёт поставить loseRadius ≤ aggroRadius (мигание невозможно).
+/// Стрельба — пули из Object Pool (без Instantiate в рантайме).
 /// </summary>
 [RequireComponent(typeof(EnemyHealth))]
 [RequireComponent(typeof(SpriteRenderer))]
@@ -20,10 +21,10 @@ public class EnemyFSM : MonoBehaviour
     public enum EnemyState { Idle, Chase, Attack, Dead }
 
     [Header("Ссылки")]
-    [SerializeField] private EnemyStats stats;          // Параметры из SO (data-driven)
-    [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private Transform firePoint;       // Можно оставить пустым — дуло по умолчанию = центр врага
-    [SerializeField] private SpriteRenderer stateVisual; // Кольцо состояния (StateRing); пусто = красить сам спрайт
+    [SerializeField] private EnemyStats stats;
+    [SerializeField] private Transform firePoint;        // Можно пустым — дуло по умолчанию = центр врага
+    [SerializeField] private SpriteRenderer stateVisual; // Кольцо состояния (StateRing)
+    [SerializeField] private ObjectPool bulletPool;      // ПУЛЬ врага — вместо префаба
 
     [Header("Детекция")]
     [SerializeField, Tooltip("Радиус, в котором враг замечает игрока (Idle → Chase)")]
@@ -34,22 +35,19 @@ public class EnemyFSM : MonoBehaviour
     private Vector2 idleDuration = new Vector2(2f, 5f);
 
     private EnemyState currentState;
-    private float stateTimer;        // Время в текущем состоянии
-    private float idleUntil;         // Когда кончится покой
-    private float nextShotTime;      // Кулдаун стрельбы
+    private float stateTimer;
+    private float idleUntil;
+    private float nextShotTime;
     private Transform player;
 
-    /// <summary>Точка вылета пули: FirePoint, а если не назначен — центр врага.</summary>
     private Vector2 FirePos => firePoint != null ? (Vector2)firePoint.position : (Vector2)transform.position;
 
     // ---------- Жизненный цикл ----------
 
     private void Awake()
     {
-        // Кольцо не назначено в инспекторе — красим свой спрайт (fallback)
         if (stateVisual == null) stateVisual = GetComponent<SpriteRenderer>();
 
-        // Смерть приходит из EnemyHealth — подписываемся на событие
         var health = GetComponent<EnemyHealth>();
         if (health != null) health.OnDied += HandleDied;
     }
@@ -65,17 +63,15 @@ public class EnemyFSM : MonoBehaviour
         var playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null) player = playerObj.transform;
 
-        OnStateEnter(EnemyState.Idle);   // Начальное состояние
+        OnStateEnter(EnemyState.Idle);
     }
 
-    // ---------- Главный цикл: switch по состояниям ----------
+    // ---------- Главный цикл ----------
 
     private void Update()
     {
         stateTimer += Time.deltaTime;
         if (player == null || stats == null) return;
-
-        // Мёртвый враг ничего не делает
         if (currentState == EnemyState.Dead) return;
 
         float dist = Vector2.Distance(transform.position, player.position);
@@ -83,7 +79,6 @@ public class EnemyFSM : MonoBehaviour
         switch (currentState)
         {
             case EnemyState.Idle:
-                // Стоим, «дремлем»; заметили игрока → преследование
                 if (dist <= aggroRadius)
                     ChangeState(EnemyState.Chase);
                 break;
@@ -97,8 +92,6 @@ public class EnemyFSM : MonoBehaviour
                 break;
 
             case EnemyState.Attack:
-                // Гистерезис: выход из атаки чуть дальше, чем вход —
-                // чтобы состояние не дребезжало на границе
                 if (dist > loseRadius) { ChangeState(EnemyState.Idle); break; }
                 if (dist > stats.StopDistance + 0.5f) { ChangeState(EnemyState.Chase); break; }
 
@@ -113,14 +106,13 @@ public class EnemyFSM : MonoBehaviour
 
     // ---------- Переходы ----------
 
-    /// <summary>Запрос перехода: сначала проверка допустимости (защита FSM).</summary>
     public void ChangeState(EnemyState newState)
     {
         if (currentState == newState) return;
 
         if (!CanTransition(currentState, newState))
         {
-            Debug.LogWarning($"[EnemyFSM] ЗАПРЕЩЁННЫЙ переход: {currentState} → {newState}!");
+            DebugLogger.LogWarning($"[EnemyFSM] ЗАПРЕЩЁННЫЙ переход: {currentState} → {newState}!");
             return;
         }
 
@@ -130,7 +122,6 @@ public class EnemyFSM : MonoBehaviour
         OnStateEnter(newState);
     }
 
-    /// <summary>Таблица допустимых переходов. Dead — терминальное (из него нельзя).</summary>
     private bool CanTransition(EnemyState from, EnemyState to)
     {
         switch (from)
@@ -142,7 +133,7 @@ public class EnemyFSM : MonoBehaviour
             case EnemyState.Attack:
                 return to == EnemyState.Chase || to == EnemyState.Idle || to == EnemyState.Dead;
             case EnemyState.Dead:
-                return false;   // терминальное состояние
+                return false;
             default:
                 return false;
         }
@@ -150,7 +141,6 @@ public class EnemyFSM : MonoBehaviour
 
     private void HandleDied() => ChangeState(EnemyState.Dead);
 
-    /// <summary>Смена пресета сложности: автомат читает stats каждый кадр — подмена прозрачна.</summary>
     public void SetStats(EnemyStats newStats) => stats = newStats;
 
     // ---------- Enter / Exit ----------
@@ -168,18 +158,18 @@ public class EnemyFSM : MonoBehaviour
                 break;
             case EnemyState.Attack:
                 SetColor(Color.red);
-                nextShotTime = Time.time;   // первый выстрел — сразу при входе
+                nextShotTime = Time.time;
                 break;
             case EnemyState.Dead:
                 SetColor(Color.gray);
                 break;
         }
-        Debug.Log($"[EnemyFSM] → {state} (вход)");
+        DebugLogger.Log($"[EnemyFSM] → {state} (вход)");
     }
 
     private void OnStateExit(EnemyState state)
     {
-        Debug.Log($"[EnemyFSM] {state} → (выход, прожито {stateTimer:F1}с)");
+        DebugLogger.Log($"[EnemyFSM] {state} → (выход, прожито {stateTimer:F1}с)");
     }
 
     // ---------- Прочее ----------
@@ -187,8 +177,16 @@ public class EnemyFSM : MonoBehaviour
     private void Shoot()
     {
         Vector2 dir = ((Vector2)player.position - FirePos).normalized;
-        var bullet = Instantiate(bulletPrefab, FirePos, Quaternion.identity);
-        bullet.GetComponent<EnemyBullet>().Init(dir, stats.BulletSpeed, stats.BulletDamage);
+
+        var bullet = bulletPool.Get();
+        bullet.transform.position = FirePos;
+        bullet.transform.rotation = Quaternion.identity;
+
+        var b = bullet.GetComponent<EnemyBullet>();
+        b.Pool = bulletPool;
+        b.Init(dir, stats.BulletSpeed, stats.BulletDamage);
+
+        DebugLogger.Log("[EnemyFSM] Враг выстрелил!");
     }
 
     private void SetColor(Color c)
@@ -196,8 +194,7 @@ public class EnemyFSM : MonoBehaviour
         if (stateVisual != null) stateVisual.color = c;
     }
 
-    /// <summary>Автокоррекция в инспекторе: радиус потери всегда больше радиуса агра
-    /// (иначе враг мигает Idle↔Chase и стоит на месте).</summary>
+    /// <summary>loseRadius всегда больше aggroRadius (иначе мерцание состояний).</summary>
     private void OnValidate()
     {
         if (loseRadius <= aggroRadius)

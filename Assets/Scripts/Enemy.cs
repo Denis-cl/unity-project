@@ -35,7 +35,7 @@ public class Enemy : MonoBehaviour
         if (Time.time - lastAttackTime < attackCooldown) return;
 
         lastAttackTime = Time.time;
-        Debug.Log("[Enemy] Контакт с врагом!");
+        DebugLogger.Log("[Enemy] Контакт с врагом!");
 
         // Наносим урон через компонент здоровья (а не меняем HP напрямую — SRP)
         var health = other.GetComponent<PlayerHealth>();

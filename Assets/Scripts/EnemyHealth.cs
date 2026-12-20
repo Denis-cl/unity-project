@@ -41,7 +41,7 @@ public class EnemyHealth : MonoBehaviour
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
-        Debug.Log($"[EnemyHealth] Враг получил {damage} урона. HP: {currentHealth}/{stats.MaxHealth}");
+        DebugLogger.Log($"[EnemyHealth] Враг получил {damage} урона. HP: {currentHealth}/{stats.MaxHealth}");
         UpdateText();
 
         if (currentHealth <= 0) Die();
@@ -49,7 +49,7 @@ public class EnemyHealth : MonoBehaviour
 
     private void Die()
     {
-        Debug.Log("[EnemyHealth] Враг уничтожен! Выпал бонус.");
+        DebugLogger.Log("[EnemyHealth] Враг уничтожен! Выпал бонус.");
 
         // --- Juice ---
         if (burstPrefab != null)
